@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque - Versão 4.0 Firebase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --light-bg: #f8fafc;
+            --dark-bg: #1e293b;
+            --border-radius: 12px;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            padding: 3rem;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-header h1 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--border-radius);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 1400px;
+            overflow: hidden;
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+            background: var(--light-bg);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(37, 99, 235, 0.05) 0%, transparent 50%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        
+        .stat-card:hover::before {
+            transform: translateX(100%);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid #e2e8f0;
+            background: white;
+            padding: 0 2rem;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            color: #64748b;
+            font-weight: 500;
+            padding: 1rem 1.5rem;
+            border-radius: 0;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background: transparent;
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .nav-tabs .nav-link:hover:not(.active) {
+            color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+        }
+        
+        .tab-content {
+            padding: 2rem;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .table-responsive {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .table thead th {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 1rem 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            cursor: pointer; /* Adicionado para indicar que é clicável */
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        .table tbody tr:hover {
+            background: rgba(37, 99, 235, 0.05);
+        }
+        
+        .table td {
+            vertical-align: middle;
+            padding: 0.75rem;
+        }
+        
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border: none;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        .badge-status {
+            padding: 0.5rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .badge-warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .badge-danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .badge-info {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        
+        .search-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .search-box input {
+            padding-left: 2.5rem;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            transition: all 0.2s ease;
+        }
+        
+        .search-box input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .search-box .bi {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .chart-container canvas {
+            max-width: 100% !important;
+            max-height: 400px !important;
+            width: 100% !important;
+            height: auto !important;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+        
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+        }
+        
+        .modal-content {
+            border-radius: var(--border-radius);
+            border: none;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+        
+        .modal-header {
+            background: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            border-bottom: none;
+        }
+        
+        .modal-header .btn-close {
+            filter: invert(1);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 0.625rem 0.75rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        [data-bs-theme="dark"] {
+            --bs-body-bg: #0f172a;
+            --bs-body-color: #e2e8f0;
+            --light-bg: #1e293b;
+        }
+        
+        [data-bs-theme="dark"] .main-container,
+        [data-bs-theme="dark"] .login-card {
+            background: rgba(30, 41, 59, 0.95);
+        }
+        
+        [data-bs-theme="dark"] .stat-card,
+        [data-bs-theme="dark"] .section-card,
+        [data-bs-theme="dark"] .table-container,
+        [data-bs-theme="dark"] .chart-container {
+            background: #334155;
+            color: #e2e8f0;
+            border-color: #475569;
+        }
+        
+        [data-bs-theme="dark"] .nav-tabs {
+            background: #334155;
+        }
+        
+        [data-bs-theme="dark"] .table thead th {
+            background: var(--secondary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+            }
+            
+            .app-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .tab-content {
+                padding: 1rem;
+            }
+            
+            .search-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                min-width: unset;
+            }
+            
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs .nav-link {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white !important;
+            }
+            
+            .main-container {
+                background: white !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                max-width: none !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .nav-tabs, .theme-toggle, .app-header .user-info {
+                display: none !important;
+            }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(37, 99, 235, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .chart-container {
+            overflow: hidden !important;
+            contain: layout style paint;
+        }
+        
+        .tab-pane {
+            overflow-x: hidden;
+        }
+        
+        /* Estilos para o modal de preview */
+        .import-preview {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+        }
+        
+        .preview-item {
+            padding: 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Botão temporário para popular usuários */
+        #btnPopularUsuarios {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle no-print" onclick="toggleTheme()" id="themeToggle">
+        <i class="bi bi-moon-fill"></i>
+    </button>
+
+    <!-- Botão temporário para popular usuários - REMOVA APÓS USAR -->
+    <button id="btnPopularUsuarios" onclick="window.popularUsuariosELogs()">
+        Popular Usuários (Admin/User)
+    </button>
+
+    <div id="loginScreen" class="login-container">
+        <div class="login-card fade-in">
+            <div class="login-header">
+                <div class="user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <h1>Controle de Estoque</h1>
+                <p class="text-muted">Sistema Avançado v4.0</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="realizarLogin(event)">
+                <div class="mb-3">
+                    <label class="form-label">Usuário</label>
+                    <input type="text" class="form-control" id="username" required placeholder="Digite seu usuário">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Senha</label>
+                    <input type="password" class="form-control" id="password" required placeholder="Digite sua senha">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Entrar
+                </button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <small class="text-muted">
+                    Demo: admin/admin123 (Administrador) | user/user123 (Usuário)
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp" class="d-none">
+        <div class="main-container fade-in">
+            <div class="app-header">
+                <div>
+                    <h1 class="mb-1">
+                        <i class="bi bi-boxes me-2"></i>
+                        Controle de Estoque
+                    </h1>
+                    <p class="mb-0 opacity-75">Sistema Avançado de Gerenciamento</p>
+                </div>
+                
+                <div class="user-info">
+                    <div class="user-badge" id="userBadge">
+                        <i class="bi bi-person-circle me-2"></i>
+                        <span id="currentUser">Admin</span>
+                    </div>
+                    <button class="btn btn-outline-light btn-sm no-print" onclick="realizarLogout()">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="notificationArea" class="px-4"></div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalProdutos">0</div>
+                    <div class="stat-label">Total de Produtos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="itensEstoque">0</div>
+                    <div class="stat-label">Itens em Estoque</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="estoqueBaixo">0</div>
+                    <div class="stat-label">Estoque Baixo</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="produtosVencidos">0</div>
+                    <div class="stat-label">Produtos Vencidos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="valorTotal">R$ 0,00</div>
+                    <div class="stat-label">Valor Total</div>
+                </div>
+            </div>
+
+            <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="produtos-tab" data-bs-toggle="tab" data-bs-target="#produtos" type="button" role="tab">
+                        <i class="bi bi-box me-2"></i>Produtos
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="movimentacao-tab" data-bs-toggle="tab" data-bs-target="#movimentacao" type="button" role="tab">
+                        <i class="bi bi-arrow-left-right me-2"></i>Movimentação
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="relatorios-tab" data-bs-toggle="tab" data-bs-target="#relatorios" type="button" role="tab">
+                        <i class="bi bi-graph-up me-2"></i>Relatórios
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="backup-tab" data-bs-toggle="tab" data-bs-target="#backup" type="button" role="tab">
+                        <i class="bi bi-cloud-download me-2"></i>Backup
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="mainTabContent">
+                <div class="tab-pane fade show active" id="produtos" role="tabpanel">
+                    <div class="section-card" id="cadastroSection">
+                        <h4 class="section-title">
+                            <i class="bi bi-plus-circle"></i>
+                            Cadastro de Produtos
+                        </h4>
+                        
+                        <form id="formProduto" onsubmit="adicionarOuAtualizarProduto(event)">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Nome do Produto</label>
+                                    <input type="text" class="form-control" id="nomeProduto" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Código/SKU</label>
+                                    <input type="text" class="form-control" id="codigoProduto" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Quantidade</label>
+                                    <input type="number" class="form-control" id="quantidadeProduto" min="0" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Preço Unitário</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">R$</span>
+                                        <input type="number" class="form-control" id="precoProduto" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Estoque Mínimo</label>
+                                    <input type="number" class="form-control" id="estoqueMinimo" min="0" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Categoria</label>
+                                    <select class="form-select" id="categoriaProduto" required>
+                                        <option value="">Selecione...</option>
+                                        <option value="Alimentos">Alimentos</option>
+                                        <option value="Bebidas">Bebidas</option>
+                                        <option value="Limpeza">Limpeza</option>
+                                        <option value="Higiene">Higiene</option>
+                                        <option value="Material de Escritório">Material de Escritório</option>
+                                        <option value="Outros">Outros</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Fornecedor</label>
+                                    <input type="text" class="form-control" id="fornecedorProduto" placeholder="Nome do fornecedor">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Data de Validade</label>
+                                    <input type="date" class="form-control" id="validadeProduto">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Lote</label>
+                                    <input type="text" class="form-control" id="loteProduto" placeholder="Número do lote">
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-2"></i>Cadastrar
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="limparFormulario()">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Limpar
+                                </button>
+                                <input type="file" class="d-none" id="importExcel" accept=".xlsx,.xls,.csv" onchange="importarExcel(event)">
+                                <button type="button" class="btn btn-outline-info" onclick="document.getElementById('importExcel').click()">
+                                    <i class="bi bi-file-earmark-excel me-2"></i>Importar Excel/CSV
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="search-filters">
+                            <div class="search-box">
+                                <input type="text" class="form-control" id="searchProdutos" placeholder="Buscar produtos..." onkeyup="filtrarProdutos()">
+                                <i class="bi bi-search"></i>
+                            </div>
+                            <select class="form-select" id="filtroCategoria" style="width: auto;" onchange="filtrarProdutos()">
+                                <option value="">Todas categorias</option>
+                            </select>
+                            <select class="form-select" id="filtroStatus" style="width: auto;" onchange="filtrarProdutos()">
+                                <option value="">Todos status</option>
+                                <option value="vencido">Vencidos</option>
+                                <option value="vence7">Vence em 7 dias</option>
+                                <option value="vence15">Vence em 15 dias</option>
+                                <option value="vence30">Vence em 30 dias</option>
+                                <option value="estoque_baixo">Estoque baixo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="tabelaProdutos">
+                                <thead>
+                                    <tr>
+                                        <th onclick="ordenarTabela('codigo')">Código <i class="bi"></i></th>
+                                        <th onclick="ordenarTabela('nome')">Nome <i class="bi"></i></th>
+                                        <th onclick="ordenarTabela('quantidade')">Quantidade <i class="bi"></i></th>
+                                        <th onclick="ordenarTabela('preco')">Preço <i class="bi"></i></th>
+                                        <th onclick="ordenarTabela('categoria')">Categoria <i class="bi"></i></th>
+                                        <th onclick="ordenarTabela('fornecedor')">Fornecedor <i class="bi"></i></th>
+                                        <th onclick="ordenarTabela('validade')">Validade <i class="bi"></i></th>
+                                        <th onclick="ordenarTabela('status')">Status <i class="bi"></i></th>
+                                        <th class="no-print">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-container">
+                            <div>
+                                Mostrando <span id="paginaInfo">0-0 de 0</span> produtos
+                            </div>
+                            <nav>
+                                <ul class="pagination pagination-sm mb-0" id="paginacao"></ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outras tabs seguem com o código original -->
+                <div class="tab-pane fade" id="movimentacao" role="tabpanel">
+                    <div class="section-card">
+                        <h4 class="section-title">
+                            <i class="bi bi-arrow-left-right"></i>
+                            Registro de Movimentação
+                        </h4>
+                        
+                        <form id="formMovimentacao" onsubmit="registrarMovimentacao(event)">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Data</label>
+                                    <input type="date" class="form-control" id="dataMovimentacao" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Produto</label>
+                                    <select class="form-select" id="produtoMovimentacao" required>
+                                        <option value="">Selecione um produto...</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Tipo</label>
+                                    <select class="form-select" id="tipoMovimentacao" required>
+                                        <option value="Entrada">Entrada</option>
+                                        <option value="Saída">Saída</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Quantidade</label>
+                                    <input type="number" class="form-control" id="quantidadeMovimentacao" min="1" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Fornecedor/Cliente</label>
+                                    <input type="text" class="form-control" id="fornecedorClienteMovimentacao" placeholder="Nome do fornecedor ou cliente">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Observação</label>
+                                    <input type="text" class="form-control" id="observacaoMovimentacao" placeholder="Motivo da movimentação...">
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-circle me-2"></i>Registrar Movimentação
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="tabelaMovimentacao">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Produto</th>
+                                        <th>Tipo</th>
+                                        <th>Quantidade</th>
+                                        <th>Fornecedor/Cliente</th>
+                                        <th>Observação</th>
+                                        <th>Usuário</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-container">
+                            <div>
+                                Mostrando últimas <span id="movimentacaoInfo">50</span> movimentações
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="relatorios" role="tabpanel">
+                    <div class="chart-grid">
+                        <div class="chart-container">
+                            <h5 class="section-title">
+                                <i class="bi bi-bar-chart"></i>
+                                Produtos por Categoria
+                            </h5>
+                            <canvas id="chartCategorias" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h5 class="section-title">
+                                <i class="bi bi-graph-up"></i>
+                                Movimentações (Últimos 7 dias)
+                            </h5>
+                            <canvas id="chartMovimentacoes" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h5 class="section-title">
+                                <i class="bi bi-pie-chart"></i>
+                                Status dos Produtos
+                            </h5>
+                            <canvas id="chartStatus" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h5 class="section-title">
+                                <i class="bi bi-currency-dollar"></i>
+                                Valor por Categoria
+                            </h5>
+                            <canvas id="chartValores" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h4 class="section-title">
+                            <i class="bi bi-funnel"></i>
+                            Filtros de Relatório
+                        </h4>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Categoria</label>
+                                <select class="form-select" id="relatorioCategoria" onchange="atualizarRelatorio()">
+                                    <option value="">Todas as categorias</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Data Inicial</label>
+                                <input type="date" class="form-control" id="dataInicial" onchange="atualizarRelatorio()">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Data Final</label>
+                                <input type="date" class="form-control" id="dataFinal" onchange="atualizarRelatorio()">
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end gap-2">
+                                <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+                                    <i class="bi bi-printer me-2"></i>Imprimir
+                                </button>
+                                <button type="button" class="btn btn-outline-success" onclick="exportarExcel()">
+                                    <i class="bi bi-file-earmark-excel me-2"></i>Excel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="tabelaRelatorio">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Nome</th>
+                                        <th>Categoria</th>
+                                        <th>Qtd Atual</th>
+                                        <th>Preço</th>
+                                        <th>Valor Total</th>
+                                        <th>Fornecedor</th>
+                                        <th>Validade</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="backup" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="section-card">
+                                <h4 class="section-title">
+                                    <i class="bi bi-cloud-download"></i>
+                                    Backup dos Dados
+                                </h4>
+                                <p class="text-muted">Salve todos os dados do sistema em formato JSON.</p>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-primary" onclick="fazerBackupCompleto()">
+                                        <i class="bi bi-download me-2"></i>Backup Completo
+                                    </button>
+                                    <button type="button" class="btn btn-outline-primary" onclick="fazerBackupIncremental()">
+                                        <i class="bi bi-clock-history me-2"></i>Backup Incremental
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="section-card">
+                                <h4 class="section-title">
+                                    <i class="bi bi-cloud-upload"></i>
+                                    Restaurar Dados
+                                </h4>
+                                <p class="text-muted">Carregue um arquivo de backup para restaurar os dados.</p>
+                                
+                                <input type="file" class="form-control mb-3" id="inputRestore" accept=".json" onchange="restaurarBackup(event)">
+                                
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="mergeBackup">
+                                    <label class="form-check-label" for="mergeBackup">
+                                        Mesclar com dados existentes (não substituir tudo)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h4 class="section-title">
+                            <i class="bi bi-gear"></i>
+                            Configurações do Sistema
+                        </h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Dias para Alerta de Validade Próxima</label>
+                                <input type="number" class="form-control" id="diasAlertaValidade" min="1" value="30" onchange="salvarConfiguracoes()">
+                                <small class="form-text text-muted">Número de dias antes do vencimento para emitir alerta.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Percentual para Alerta de Estoque Baixo</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="percentualAlertaEstoque" min="1" max="100" value="20" onchange="salvarConfiguracoes()">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <small class="form-text text-muted">Percentual do estoque mínimo para emitir alerta (ex: 20% do estoque mínimo).</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card" id="userManagement" style="display: none;">
+                        <h4 class="section-title">
+                            <i class="bi bi-people"></i>
+                            Gerenciamento de Usuários
+                        </h4>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="novoUsuario" placeholder="Nome do usuário">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="password" class="form-control" id="novaSenha" placeholder="Senha">
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="novoTipo">
+                                    <option value="user">Usuário</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-success w-100" onclick="adicionarUsuario()">
+                                    <i class="bi bi-person-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Usuário</th>
+                                        <th>Tipo</th>
+                                        <th>Último Acesso</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelaUsuarios"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="section-card border-danger">
+                        <h4 class="section-title text-danger">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Zona de Perigo
+                        </h4>
+                        <p class="text-muted">Esta ação irá apagar todos os dados do sistema permanentemente.</p>
+                        <button type="button" class="btn btn-danger" onclick="abrirModalLimpar()" id="btnLimparTudo">
+                            <i class="bi bi-trash me-2"></i>Limpar Todos os Dados
+                        </button>
+                    </div>
+
+                    <div class="section-card">
+                        <h4 class="section-title">
+                            <i class="bi bi-list-ul"></i>
+                            Log de Atividades
+                        </h4>
+                        <div id="logContainer" class="border rounded p-3" style="max-height: 300px; overflow-y: auto; background: #f8fafc;">
+                            <p class="text-muted mb-0">Carregando logs...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center py-3 border-top">
+                <small class="text-muted">
+                    Sistema de Controle de Estoque v4.0 - Desenvolvido com tecnologias modernas
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Preview da Importação -->
+    <div class="modal fade" id="modalPreviewImport" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-eye me-2"></i>
+                        Preview da Importação
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Revise os dados antes de confirmar a importação. Produtos com códigos duplicados serão ignorados.
+                    </div>
+                    <div id="previewContainer" class="import-preview">
+                        <!-- Preview será inserido aqui -->
+                    </div>
+                    <div class="mt-3">
+                        <strong>Total de produtos válidos encontrados: <span id="totalProdutosValidos">0</span></strong>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="confirmarImportacao">
+                        <i class="bi bi-check-circle me-2"></i>Confirmar Importação
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalConfirmacao" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-shield-exclamation me-2"></i>
+                        Confirmação de Segurança
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="mensagemConfirmacao">Confirme sua senha para continuar:</p>
+                    <input type="password" class="form-control" id="senhaConfirmacao" placeholder="Digite sua senha atual">
+                    <small class="text-danger">Esta ação não pode ser desfeita.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmarAcao">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        // ===== IMPORTAÇÕES DO FIREBASE =====
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-analytics.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            getDocs, // Usado para queries de coleção
+            getDoc,  // Usado para obter um único documento
+            deleteDoc,
+            updateDoc,
+            query,
+            where,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+        // ===== CONFIGURAÇÃO DO FIREBASE =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyBLyiMLjN5wCN6eX9vEPwN1XnvTD0Nw2QU",
+            authDomain: "bdestoque-cb972.firebaseapp.com",
+            projectId: "bdestoque-cb972",
+            storageBucket: "bdestoque-cb972.firebasestorage.app",
+            messagingSenderId: "1023822259211",
+            appId: "1:1023822259211:web:14af019f7e7298d307930e",
+            measurementId: "G-6N44HQRL18"
+        };
+
+        // ===== INICIALIZAÇÃO DO FIREBASE E FIRESTORE =====
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app); // Opcional, para coletar dados de uso
+        const db = getFirestore(app);
+
+        // ===== REFERÊNCIAS DAS COLEÇÕES FIRESTORE =====
+        const produtosCol = collection(db, "produtos");
+        const movimentacoesCol = collection(db, "movimentacoes");
+        const logsCol = collection(db, "logs");
+        const usuariosCol = collection(db, "usuarios");
+        const configuracoesDocRef = doc(db, "configuracoes", "geral"); // Documento único para configurações
+
+        // ===== VARIÁVEIS GLOBAIS (MANTIDAS DO SEU CÓDIGO ORIGINAL) =====
+        let produtos = [];
+        let movimentacoes = [];
+        let logs = [];
+        let usuarios = [];
+        let usuarioAtual = null;
+        let charts = {};
+
+        let paginaAtual = 1;
+        let itensPorPagina = 10;
+        let produtosFiltrados = [];
+
+        let graficosCarregados = false;
+
+        let dadosParaImportar = [];
+        let modalPreview = null;
+        
+        let modalConfirmacao = null;
+        let modalImportacao = null;
+        let modalEdicao = null;
+        
+        let produtoIdEmEdicao = null;
+
+        let configuracoes = {
+            diasAlertaValidade: 30,
+            percentualAlertaEstoque: 20
+        };
+
+        let colunaOrdenacao = 'nome';
+        let direcaoOrdenacao = 'asc';
+
+        // ===== FUNÇÕES DE INTERAÇÃO COM FIRESTORE (CORRIGIDAS) =====
+
+        /**
+         * Salva um documento com um ID específico em uma coleção.
+         * @param {object} collectionRef - Referência da coleção.
+         * @param {string} docId - ID do documento a ser salvo.
+         * @param {object} data - Dados do documento.
+         * @returns {object} { success: boolean, message: string }
+         */
+        async function setDocumentWithId(collectionRef, docId, data) {
+            try {
+                await setDoc(doc(collectionRef, docId), data);
+                return { success: true, message: "Documento salvo com sucesso!" };
+            } catch (error) {
+                console.error(`Erro ao salvar documento com ID ${docId} na coleção ${collectionRef.id}:`, error);
+                return { success: false, message: `Erro ao salvar documento: ${error.message}` };
+            }
+        }
+
+        /**
+         * Adiciona um documento a uma coleção, permitindo que o Firestore gere o ID automaticamente.
+         * @param {object} collectionRef - Referência da coleção.
+         * @param {object} data - Dados do documento.
+         * @returns {object} { success: boolean, message: string, id?: string }
+         */
+        async function addDocument(collectionRef, data) {
+            try {
+                const newDocRef = doc(collectionRef); // Gera um novo ID automaticamente
+                await setDoc(newDocRef, data);
+                return { success: true, message: "Documento adicionado com sucesso!", id: newDocRef.id };
+            } catch (error) {
+                console.error(`Erro ao adicionar documento na coleção ${collectionRef.id}:`, error);
+                return { success: false, message: `Erro ao adicionar documento: ${error.message}` };
+            }
+        }
+
+        /**
+         * Busca todos os documentos de uma coleção.
+         * @param {object} collectionRef - Referência da coleção.
+         * @returns {Array} Array de objetos com os dados dos documentos.
+         */
+        async function getCollection(collectionRef) {
+            try {
+                const snapshot = await getDocs(collectionRef);
+                const data = [];
+                snapshot.forEach(doc => {
+                    data.push({ id: doc.id, ...doc.data() });
+                });
+                return data;
+            } catch (error) {
+                console.error(`Erro ao buscar documentos da coleção ${collectionRef.id}:`, error);
+                return [];
+            }
+        }
+
+        /**
+         * Apaga um documento de uma coleção.
+         * @param {object} collectionRef - Referência da coleção.
+         * @param {string} docId - ID do documento a ser apagado.
+         * @returns {object} Objeto com sucesso (boolean) e mensagem.
+         */
+        async function deleteDocument(collectionRef, docId) {
+            try {
+                await deleteDoc(doc(collectionRef, docId));
+                return { success: true, message: "Documento apagado com sucesso!" };
+            } catch (error) {
+                console.error(`Erro ao apagar documento em ${collectionRef.id}/${docId}:`, error);
+                return { success: false, message: `Erro ao apagar documento: ${error.message}` };
+            }
+        }
+
+        /**
+         * Atualiza campos específicos de um documento.
+         * @param {object} collectionRef - Referência da coleção.
+         * @param {string} docId - ID do documento a ser atualizado.
+         * @param {object} data - Objeto com os campos a serem atualizados.
+         * @returns {object} Objeto com sucesso (boolean) e mensagem.
+         */
+        async function updateDocument(collectionRef, docId, data) {
+            try {
+                await updateDoc(doc(collectionRef, docId), data);
+                return { success: true, message: "Documento atualizado com sucesso!" };
+            } catch (error) {
+                console.error(`Erro ao atualizar documento em ${collectionRef.id}/${docId}:`, error);
+                return { success: false, message: `Erro ao atualizar documento: ${error.message}` };
+            }
+        }
+
+        // ===== FUNÇÃO PARA POPULAR USUÁRIOS (EXPOSTA GLOBALMENTE) =====
+        window.popularUsuariosELogs = async function() {
+            const usuariosPadrao = [
+                { username: 'admin', password: 'admin123', tipo: 'admin', ultimoAcesso: null },
+                { username: 'user', password: 'user123', tipo: 'user', ultimoAcesso: null }
+            ];
+
+            for (const usuario of usuariosPadrao) {
+                try {
+                    await setDocumentWithId(usuariosCol, usuario.username, usuario);
+                    console.log(`Usuário ${usuario.username} criado ou atualizado.`);
+
+                    const log = {
+                        data: new Date().toLocaleString('pt-BR'),
+                        acao: `Usuário criado: ${usuario.username} (${usuario.tipo})`,
+                        usuario: 'Sistema'
+                    };
+                    await addDocument(logsCol, log); // Firestore gera ID automaticamente
+                    console.log(`Log criado para usuário ${usuario.username}.`);
+                } catch (error) {
+                    console.error(`Erro ao criar usuário ${usuario.username}:`, error);
+                    mostrarToast(`Erro ao criar usuário ${usuario.username}: ${error.message}`, 'danger');
+                }
+            }
+            mostrarToast("População de usuários e logs concluída. Recarregue a página.", 'info');
+            console.log("População de usuários e logs concluída. Recarregue a página.");
+        };
+
+
+        // ===== INICIALIZAÇÃO DO SISTEMA =====
+        document.addEventListener('DOMContentLoaded', function() {
+            inicializarSistema();
+        });
+
+        async function inicializarSistema() {
+            await carregarDados();
+            configurarEventos();
+            verificarLogin();
+            document.getElementById('dataMovimentacao').value = new Date().toISOString().split('T')[0];
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            const icon = document.querySelector('#themeToggle i');
+            icon.className = savedTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+            carregarConfiguracoesUI();
+        }
+
+        function configurarEventos() {
+            document.getElementById('relatorios-tab').addEventListener('shown.bs.tab', function() {
+                if (!graficosCarregados) {
+                    setTimeout(() => {
+                        atualizarGraficos();
+                        graficosCarregados = true;
+                    }, 200);
+                }
+            });
+            
+            document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
+                tab.addEventListener('shown.bs.tab', function(e) {
+                    if (e.target.id !== 'relatorios-tab') {
+                        graficosCarregados = false;
+                    }
+                    if (e.target.id === 'backup-tab') {
+                        atualizarTabelaUsuarios();
+                    }
+                });
+            });
+        }
+
+        async function verificarLogin() {
+            const loginSalvo = localStorage.getItem('usuarioLogado');
+            if (loginSalvo) {
+                const userData = JSON.parse(loginSalvo);
+                
+                const usuarioCompleto = usuarios.find(u => u.username === userData.username);
+                
+                if (usuarioCompleto) {
+                    usuarioAtual = usuarioCompleto;
+                    usuarioAtual.ultimoAcesso = new Date().toISOString();
+                    await updateDocument(usuariosCol, usuarioAtual.username, { ultimoAcesso: usuarioAtual.ultimoAcesso });
+                    mostrarApp();
+                } else {
+                    localStorage.removeItem('usuarioLogado');
+                    mostrarLogin();
+                    mostrarToast('Sessão expirada. Por favor, faça login novamente.', 'warning');
+                }
+            } else {
+                mostrarLogin();
+            }
+        }
+
+        // ===== AUTENTICAÇÃO =====
+        async function realizarLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            console.log('Tentativa de login para usuário:', username);
+            
+            const usuario = usuarios.find(u => u.username === username && u.password === password);
+            
+            if (usuario) {
+                usuario.ultimoAcesso = new Date().toISOString();
+                await updateDocument(usuariosCol, usuario.username, { ultimoAcesso: usuario.ultimoAcesso });
+
+                const usuarioSeguro = {
+                    username: usuario.username,
+                    tipo: usuario.tipo,
+                    ultimoAcesso: usuario.ultimoAcesso
+                };
+                
+                usuarioAtual = usuario;
+                localStorage.setItem('usuarioLogado', JSON.stringify(usuarioSeguro));
+                await addDocument(logsCol, { data: new Date().toLocaleString('pt-BR'), acao: `Login realizado: ${usuario.username}`, usuario: usuario.username });
+                mostrarApp();
+                mostrarToast(`Bem-vindo, ${usuario.username}!`, 'success');
+            } else {
+                console.log('Login falhou - credenciais inválidas');
+                mostrarToast('Usuário ou senha incorretos!', 'danger');
+            }
+        }
+
+        async function realizarLogout() {
+            await addDocument(logsCol, { data: new Date().toLocaleString('pt-BR'), acao: `Logout realizado: ${usuarioAtual.username}`, usuario: usuarioAtual.username });
+            usuarioAtual = null;
+            localStorage.removeItem('usuarioLogado');
+            destruirTodosGraficos();
+            graficosCarregados = false;
+            mostrarLogin();
+        }
+
+        function mostrarLogin() {
+            document.getElementById('loginScreen').classList.remove('d-none');
+            document.getElementById('mainApp').classList.add('d-none');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function mostrarApp() {
+            document.getElementById('loginScreen').classList.add('d-none');
+            document.getElementById('mainApp').classList.remove('d-none');
+            atualizarInterfaceUsuario();
+            atualizarTodasTabelas();
+            atualizarEstatisticas();
+        }
+
+        function atualizarInterfaceUsuario() {
+            const isAdmin = usuarioAtual.tipo === 'admin';
+            document.getElementById('currentUser').textContent = usuarioAtual.username;
+            document.getElementById('cadastroSection').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('userManagement').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('btnLimparTudo').style.display = isAdmin ? 'block' : 'none';
+            
+            const acoesHeaders = document.querySelectorAll('#tabelaProdutos th:last-child');
+            const acoesColumns = document.querySelectorAll('#tabelaProdutos td:last-child');
+            if (!isAdmin) {
+                acoesHeaders.forEach(th => th.style.display = 'none');
+                acoesColumns.forEach(td => td.style.display = 'none');
+            } else {
+                acoesHeaders.forEach(th => th.style.display = '');
+                acoesColumns.forEach(td => td.style.display = '');
+            }
+        }
+
+        // ===== GERENCIAMENTO DE DADOS (FIREBASE) =====
+        async function carregarDados() {
+            produtos = await getCollection(produtosCol);
+            movimentacoes = await getCollection(movimentacoesCol);
+            logs = await getCollection(logsCol);
+            const usuariosAPI = await getCollection(usuariosCol);
+            if (usuariosAPI && usuariosAPI.length > 0) {
+                usuarios = usuariosAPI;
+            } else {
+                console.warn("Nenhum usuário encontrado no Firestore. Use a função popularUsuariosELogs() para criar os usuários padrão.");
+            }
+
+            const configDocSnapshot = await getDoc(configuracoesDocRef);
+            if (configDocSnapshot.exists()) {
+                const configsData = configDocSnapshot.data();
+                for (const key in configsData) {
+                    if (configuracoes.hasOwnProperty(key)) {
+                        configuracoes[key] = configsData[key];
+                    }
+                }
+            } else {
+                await setDocumentWithId(db.collection('configuracoes'), 'geral', configuracoes); // Salva as configurações padrão
+            }
+
+            console.log('Dados carregados. Usuários disponíveis:', usuarios);
+        }
+
+        async function registrarLog(acao) {
+            const log = {
+                data: new Date().toLocaleString('pt-BR'),
+                acao: acao,
+                usuario: usuarioAtual ? usuarioAtual.username : 'Sistema'
+            };
+            const apiResult = await addDocument(logsCol, log);
+            if (apiResult.success) {
+                logs.unshift(log);
+                if (logs.length > 200) {
+                    logs = logs.slice(0, 200);
+                }
+                atualizarLogs();
+            } else {
+                console.error('Falha ao registrar log no Firebase.');
+            }
+        }
+
+        // ===== PRODUTOS =====
+        async function adicionarOuAtualizarProduto(event) {
+            event.preventDefault();
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem cadastrar/editar produtos!', 'warning');
+                return;
+            }
+
+            const produtoDados = {
+                codigo: document.getElementById('codigoProduto').value.trim(),
+                nome: document.getElementById('nomeProduto').value.trim(),
+                quantidade: parseInt(document.getElementById('quantidadeProduto').value),
+                preco: parseFloat(document.getElementById('precoProduto').value),
+                estoqueMinimo: parseInt(document.getElementById('estoqueMinimo').value),
+                categoria: document.getElementById('categoriaProduto').value,
+                fornecedor: document.getElementById('fornecedorProduto').value.trim(),
+                validade: document.getElementById('validadeProduto').value,
+                lote: document.getElementById('loteProduto').value.trim(),
+                dataCadastro: new Date().toISOString().split('T')[0],
+                usuarioCadastro: usuarioAtual.username
+            };
+
+            if (!produtoIdEmEdicao) {
+                const q = query(produtosCol, where("codigo", "==", produtoDados.codigo));
+                const existingProductDoc = await getDocs(q);
+                if (!existingProductDoc.empty) {
+                    mostrarToast('Código já existe! Use um código diferente.', 'danger');
+                    return;
+                }
+            }
+
+            let mensagemToast = '';
+            let acaoLog = '';
+            let apiResult = null;
+
+            if (produtoIdEmEdicao) {
+                const produtoOriginal = produtos.find(p => p.id === produtoIdEmEdicao);
+                if (produtoOriginal) {
+                    if (produtoOriginal.quantidade != produtoDados.quantidade) {
+                        await registrarLog(`Alteração de quantidade: ${produtoOriginal.nome} de ${produtoOriginal.quantidade} para ${produtoDados.quantidade}`);
+                    }
+                    if (produtoOriginal.preco != produtoDados.preco) {
+                        await registrarLog(`Alteração de preço: ${produtoOriginal.nome} de R$ ${produtoOriginal.preco.toFixed(2)} para R$ ${produtoDados.preco.toFixed(2)}`);
+                    }
+                }
+
+                apiResult = await updateDocument(produtosCol, produtoIdEmEdicao, produtoDados);
+                if (apiResult.success) {
+                    const index = produtos.findIndex(p => p.id === produtoIdEmEdicao);
+                    if (index !== -1) produtos[index] = { ...produtos[index], ...produtoDados };
+                    mensagemToast = 'Produto atualizado com sucesso!';
+                    acaoLog = `Produto atualizado: ${produtoDados.nome} (${produtoDados.codigo})`;
+                } else {
+                    mostrarToast('Falha ao atualizar produto.', 'danger');
+                    return;
+                }
+            } else {
+                const novoProduto = { id: produtoDados.codigo, ...produtoDados };
+                apiResult = await setDocumentWithId(produtosCol, novoProduto.id, novoProduto);
+                if (apiResult.success) {
+                    produtos.push(novoProduto);
+                    mensagemToast = 'Produto cadastrado com sucesso!';
+                    acaoLog = `Produto cadastrado: ${novoProduto.nome} (${novoProduto.codigo})`;
+                } else {
+                    mostrarToast('Falha ao cadastrar produto.', 'danger');
+                    return;
+                }
+            }
+
+            atualizarTodasTabelas();
+            atualizarEstatisticas();
+            limparFormulario();
+            graficosCarregados = false;
+            mostrarToast(mensagemToast, 'success');
+            await registrarLog(acaoLog);
+        }
+
+        function editarProduto(id) {
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem editar produtos!', 'warning');
+                return;
+            }
+            const produto = produtos.find(p => p.id === id);
+            if (!produto) {
+                mostrarToast('Produto não encontrado para edição.', 'danger');
+                return;
+            }
+
+            document.getElementById('codigoProduto').value = produto.codigo;
+            document.getElementById('nomeProduto').value = produto.nome;
+            document.getElementById('quantidadeProduto').value = produto.quantidade;
+            document.getElementById('precoProduto').value = produto.preco;
+            document.getElementById('estoqueMinimo').value = produto.estoqueMinimo;
+            document.getElementById('categoriaProduto').value = produto.categoria;
+            document.getElementById('fornecedorProduto').value = produto.fornecedor;
+            document.getElementById('validadeProduto').value = produto.validade;
+            document.getElementById('loteProduto').value = produto.lote;
+
+            produtoIdEmEdicao = id;
+
+            const form = document.getElementById('formProduto');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Atualizar';
+            submitBtn.classList.remove('btn-primary');
+            submitBtn.classList.add('btn-success');
+
+            document.getElementById('cadastroSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function deletarProduto(id) {
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem deletar produtos!', 'warning');
+                return;
+            }
+            const produto = produtos.find(p => p.id === id);
+            if (confirm(`Tem certeza que deseja deletar o produto "${produto.nome}"?`)) {
+                const apiResult = await deleteDocument(produtosCol, id);
+                if (apiResult.success) {
+                    produtos = produtos.filter(p => p.id !== id);
+                    await registrarLog(`Produto deletado: ${produto.nome} (${produto.codigo})`);
+                    atualizarTodasTabelas();
+                    atualizarEstatisticas();
+                    graficosCarregados = false;
+                    mostrarToast('Produto deletado com sucesso!', 'info');
+                } else {
+                    mostrarToast('Falha ao deletar produto.', 'danger');
+                }
+            }
+        }
+
+        function limparFormulario() {
+            document.getElementById('formProduto').reset();
+            produtoIdEmEdicao = null;
+            const form = document.getElementById('formProduto');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Cadastrar';
+            submitBtn.classList.remove('btn-success');
+            submitBtn.classList.add('btn-primary');
+        }
+
+        async function atualizarQuantidadeDireta(id, novaQuantidade) {
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem editar produtos!', 'warning');
+                const produto = produtos.find(p => p.id === id);
+                if (produto) document.querySelector(`#tabelaProdutos input[onchange*="atualizarQuantidadeDireta('${id}')"]`).value = produto.quantidade;
+                return;
+            }
+            const produto = produtos.find(p => p.id === id);
+            if (!produto) return;
+
+            const oldQuantidade = produto.quantidade;
+            const parsedNovaQuantidade = parseInt(novaQuantidade);
+
+            if (isNaN(parsedNovaQuantidade) || parsedNovaQuantidade < 0) {
+                mostrarToast('Quantidade inválida. Deve ser um número positivo.', 'danger');
+                document.querySelector(`#tabelaProdutos input[onchange*="atualizarQuantidadeDireta('${id}')"]`).value = oldQuantidade;
+                return;
+            }
+
+            if (oldQuantidade === parsedNovaQuantidade) {
+                return;
+            }
+
+            const apiResult = await updateDocument(produtosCol, id, { quantidade: parsedNovaQuantidade });
+            if (apiResult.success) {
+                produto.quantidade = parsedNovaQuantidade;
+                atualizarEstatisticas();
+                filtrarProdutos();
+                await registrarLog(`Quantidade de ${produto.nome} (${produto.codigo}) alterada de ${oldQuantidade} para ${parsedNovaQuantidade}`);
+                mostrarToast(`Quantidade de ${produto.nome} atualizada para ${parsedNovaQuantidade}.`, 'success');
+            } else {
+                mostrarToast('Falha ao atualizar quantidade.', 'danger');
+                document.querySelector(`#tabelaProdutos input[onchange*="atualizarQuantidadeDireta('${id}')"]`).value = oldQuantidade;
+            }
+        }
+
+        // ===== IMPORTAÇÃO DE EXCEL/CSV CORRIGIDA =====
+        const headerMap = {
+            'codigo': 'codigo',
+            'código': 'codigo',
+            'codigo/sku': 'codigo',
+            'código/sku': 'codigo',
+            'sku': 'codigo',
+            'nome': 'nome',
+            'produto': 'nome',
+            'nome do produto': 'nome',
+            'quantidade': 'quantidade',
+            'qtd': 'quantidade',
+            'qty': 'quantidade',
+            'preco': 'preco',
+            'preço': 'preco',
+            'preco unitario': 'preco',
+            'preço unitário': 'preco',
+            'valor': 'preco',
+            'categoria': 'categoria',
+            'fornecedor': 'fornecedor',
+            'supplier': 'fornecedor',
+            'validade': 'validade',
+            'data de validade': 'validade',
+            'expiry': 'validade',
+            'estoque minimo': 'estoqueMinimo',
+            'estoque mínimo': 'estoqueMinimo',
+            'estoque_minimo': 'estoqueMinimo',
+            'min_stock': 'estoqueMinimo',
+            'lote': 'lote',
+            'batch': 'lote'
+        };
+
+        function normalizarHeader(header) {
+            return header.toLowerCase()
+                .trim()
+                .replace(/[áàâã]/g, 'a')
+                .replace(/[éêë]/g, 'e')
+                .replace(/[íî]/g, 'i')
+                .replace(/[óôõ]/g, 'o')
+                .replace(/[úû]/g, 'u')
+                .replace(/[ç]/g, 'c')
+                .replace(/[^a-z0-9\s]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        function converterDataExcel(valor) {
+            if (!valor) return '';
+
+            if (typeof valor === 'number' && valor > 1) {
+                try {
+                    const excelEpoch = new Date(1900, 0, 1);
+                    const days = Math.floor(valor) - 2;
+                    const date = new Date(excelEpoch.getTime() + days * 24 * 60 * 60 * 1000);
+                    return date.toISOString().split('T')[0];
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            if (typeof valor === 'string') {
+                const brazilianDateMatch = valor.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+                if (brazilianDateMatch) {
+                    const [, day, month, year] = brazilianDateMatch;
+                    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                }
+
+                const date = new Date(valor);
+                if (!isNaN(date.getTime()) && date.getFullYear() > 1900) {
+                    return date.toISOString().split('T')[0];
+                }
+            }
+
+            return '';
+        }
+
+        function mapearDados(dadosBrutos) {
+            const produtosMapeados = [];
+            if (!dadosBrutos || dadosBrutos.length === 0) {
+                console.log('Dados brutos vazios ou inválidos');
+                return produtosMapeados;
+            }
+
+            const headers = Object.keys(dadosBrutos[0]);
+            console.log('Headers encontrados:', headers);
+
+            dadosBrutos.forEach((item, index) => {
+                const novoProduto = {
+                    id: '', // Será o código do produto
+                    dataCadastro: new Date().toISOString().split('T')[0],
+                    usuarioCadastro: usuarioAtual.username,
+                    codigo: '',
+                    nome: '',
+                    quantidade: 0,
+                    preco: 0,
+                    estoqueMinimo: 1,
+                    categoria: 'Outros',
+                    fornecedor: '',
+                    validade: '',
+                    lote: ''
+                };
+
+                let camposEncontrados = 0;
+
+                for (const originalHeader of headers) {
+                    const normalizedHeader = normalizarHeader(originalHeader);
+                    const key = headerMap[normalizedHeader];
+                    const valor = item[originalHeader];
+
+                    if (key && valor !== null && valor !== undefined && valor !== '') {
+                        switch (key) {
+                            case 'quantidade':
+                            case 'estoqueMinimo':
+                                let valorNumerico;
+                                if (typeof valor === 'number') {
+                                    valorNumerico = Math.floor(valor);
+                                } else {
+                                    const valorStr = String(valor).replace(/[^\d.-]/g, '');
+                                    valorNumerico = parseInt(valorStr);
+                                }
+                                novoProduto[key] = isNaN(valorNumerico) ? (key === 'quantidade' ? 0 : 1) : Math.max(0, valorNumerico);
+                                if (novoProduto[key] > 0) camposEncontrados++;
+                                break;
+                            case 'preco':
+                                let valorPreco;
+                                if (typeof valor === 'number') {
+                                    valorPreco = valor;
+                                } else {
+                                    const precoStr = String(valor).replace(/[^\d,.-]/g, '').replace(',', '.');
+                                    valorPreco = parseFloat(precoStr);
+                                }
+                                novoProduto[key] = isNaN(valorPreco) ? 0 : Math.max(0, valorPreco);
+                                if (novoProduto[key] > 0) camposEncontrados++;
+                                break;
+                            case 'validade':
+                                novoProduto[key] = converterDataExcel(valor);
+                                if (novoProduto[key]) camposEncontrados++;
+                                break;
+                            case 'codigo':
+                            case 'nome':
+                                const valorStr = String(valor).trim();
+                                if (valorStr && valorStr !== 'undefined' && valorStr !== 'null') {
+                                    novoProduto[key] = valorStr;
+                                    if (key === 'codigo') novoProduto.id = valorStr;
+                                    camposEncontrados++;
+                                }
+                                break;
+                            default:
+                                const valorStr2 = String(valor).trim();
+                                if (valorStr2 && valorStr2 !== 'undefined' && valorStr2 !== 'null') {
+                                    novoProduto[key] = valorStr2;
+                                    if (key === 'categoria' || key === 'fornecedor') camposEncontrados++;
+                                }
+                        }
+                    }
+                }
+
+                if (novoProduto.codigo && novoProduto.nome && camposEncontrados >= 2) {
+                    produtosMapeados.push(novoProduto);
+                } else {
+                    console.log(`Produto ignorado (linha ${index + 2}):`, {
+                        codigo: novoProduto.codigo,
+                        nome: novoProduto.nome,
+                        camposEncontrados
+                    });
+                }
+            });
+
+            console.log(`Total de produtos mapeados: ${produtosMapeados.length}`);
+            return produtosMapeados;
+        }
+
+        async function importarExcel(event) {
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem importar dados!', 'warning');
+                event.target.value = '';
+                return;
+            }
+
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            mostrarToast('Processando arquivo...', 'info');
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    let json = [];
+
+                    if (file.name.toLowerCase().endsWith('.csv')) {
+                        const csvText = e.target.result;
+                        const lines = csvText.split('\n').filter(line => line.trim());
+
+                        if (lines.length < 2) {
+                            mostrarToast('Arquivo CSV deve ter pelo menos cabeçalho e uma linha de dados.', 'danger');
+                            event.target.value = '';
+                            return;
+                        }
+
+                        const headers = lines[0].split(/[,;]/).map(h => h.replace(/"/g, '').trim());
+
+                        for (let i = 1; i < lines.length; i++) {
+                            const values = lines[i].split(/[,;]/).map(v => v.replace(/"/g, '').trim());
+                            const obj = {};
+
+                            headers.forEach((header, index) => {
+                                obj[header] = values[index] || '';
+                            });
+
+                            json.push(obj);
+                        }
+                    } else {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+
+                        json = XLSX.utils.sheet_to_json(worksheet, {
+                            raw: false,
+                            dateNF: 'yyyy-mm-dd',
+                            defval: ''
+                        });
+                    }
+
+                    if (!json || json.length === 0) {
+                        mostrarToast('Arquivo vazio ou formato inválido.', 'danger');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    console.log('Dados JSON processados:', json);
+                    dadosParaImportar = mapearDados(json);
+
+                    if (dadosParaImportar.length === 0) {
+                        mostrarToast('Nenhum produto válido encontrado. Verifique se o arquivo possui colunas "codigo" e "nome".', 'warning');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    mostrarPreviewImportacao();
+
+                } catch (error) {
+                    console.error('Erro ao processar arquivo:', error);
+                    mostrarToast(`Erro ao processar arquivo: ${error.message}`, 'danger');
+                    event.target.value = '';
+                }
+            };
+
+            if (file.name.toLowerCase().endsWith('.csv')) {
+                reader.readAsText(file, 'UTF-8');
+            } else {
+                reader.readAsArrayBuffer(file);
+            }
+        }
+
+        function mostrarPreviewImportacao() {
+            const container = document.getElementById('previewContainer');
+            const totalElement = document.getElementById('totalProdutosValidos');
+
+            container.innerHTML = '';
+            totalElement.textContent = dadosParaImportar.length;
+
+            const preview = dadosParaImportar.slice(0, 10);
+
+            preview.forEach((produto, index) => {
+                const existe = produtos.some(p => p.codigo === produto.codigo);
+                const div = document.createElement('div');
+                div.className = `preview-item ${existe ? 'bg-warning bg-opacity-25' : ''}`;
+                div.innerHTML = `
+                    <div>
+                        <strong>${produto.codigo} - ${produto.nome}</strong><br>
+                        <small>Qtd: ${produto.quantidade} | Preço: R$ ${produto.preco.toFixed(2)} | Categoria: ${produto.categoria}</small>
+                        ${existe ? '<br><span class="text-warning"><i class="bi bi-exclamation-triangle"></i> Código já existe - será ignorado</span>' : ''}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            if (dadosParaImportar.length > 10) {
+                const div = document.createElement('div');
+                div.className = 'text-center text-muted py-2';
+                div.innerHTML = `<em>... e mais ${dadosParaImportar.length - 10} produtos</em>`;
+                container.appendChild(div);
+            }
+
+            if (!modalPreview) {
+                modalPreview = new bootstrap.Modal(document.getElementById('modalPreviewImport'));
+            }
+
+            document.getElementById('confirmarImportacao').onclick = confirmarImportacao;
+            modalPreview.show();
+        }
+
+        async function confirmarImportacao() {
+            let produtosAdicionados = 0;
+            let produtosIgnorados = 0;
+
+            for (const produto of dadosParaImportar) {
+                const q = query(produtosCol, where("codigo", "==", produto.codigo));
+                const docSnap = await getDocs(q);
+                
+                if (docSnap.empty) {
+                    const apiResult = await setDocumentWithId(produtosCol, produto.codigo, produto);
+                    if (apiResult.success) {
+                        produtos.push(produto);
+                        produtosAdicionados++;
+                    } else {
+                        console.error(`Falha ao importar produto ${produto.codigo}:`, apiResult);
+                        produtosIgnorados++;
+                    }
+                } else {
+                    produtosIgnorados++;
+                }
+            }
+
+            atualizarTodasTabelas();
+            atualizarEstatisticas();
+            graficosCarregados = false;
+
+            modalPreview.hide();
+            document.getElementById('importExcel').value = '';
+            dadosParaImportar = [];
+
+            let mensagem = `Importação concluída! ${produtosAdicionados} produtos adicionados.`;
+            if (produtosIgnorados > 0) {
+                mensagem += ` ${produtosIgnorados} produtos ignorados (códigos duplicados ou falha na API).`;
+            }
+
+            await registrarLog(`Importação realizada: ${produtosAdicionados} produtos adicionados, ${produtosIgnorados} ignorados`);
+            mostrarToast(mensagem, 'success');
+        }
+
+        function renderizarTabelaProdutos(listaProdutos) {
+            const tbody = document.getElementById('tabelaProdutos').querySelector('tbody');
+            tbody.innerHTML = '';
+            if (listaProdutos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted">Nenhum produto encontrado.</td></tr>`;
+                return;
+            }
+
+            const start = (paginaAtual - 1) * itensPorPagina;
+            const end = start + itensPorPagina;
+            const produtosPaginados = listaProdutos.slice(start, end);
+
+            produtosPaginados.forEach(produto => {
+                const status = getStatus(produto);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${produto.codigo}</td>
+                    <td>${produto.nome}</td>
+                    <td>
+                        <input type="number" value="${produto.quantidade}" min="0" class="form-control form-control-sm"
+                            onchange="atualizarQuantidadeDireta('${produto.id}', this.value)"
+                            ${usuarioAtual.tipo !== 'admin' ? 'disabled' : ''}>
+                    </td>
+                    <td>R$ ${parseFloat(produto.preco).toFixed(2).replace('.', ',')}</td>
+                    <td>${produto.categoria}</td>
+                    <td>${produto.fornecedor || 'N/A'}</td>
+                    <td>${produto.validade || 'N/A'}</td>
+                    <td>${status}</td>
+                    <td class="no-print">
+                        <button class="btn btn-sm btn-warning me-1" onclick="editarProduto('${produto.id}')" ${usuarioAtual.tipo !== 'admin' ? 'disabled' : ''}>
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deletarProduto('${produto.id}')" ${usuarioAtual.tipo !== 'admin' ? 'disabled' : ''}>
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            atualizarInfoPaginacao(listaProdutos.length);
+            renderizarPaginacao(listaProdutos.length);
+            atualizarInterfaceUsuario();
+            atualizarIconesOrdenacao();
+        }
+
+        function getStatus(produto) {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            let validade = null;
+            if (produto.validade) {
+                try {
+                    validade = new Date(produto.validade);
+                    validade.setHours(0, 0, 0, 0);
+                    if (isNaN(validade.getTime())) {
+                        validade = null;
+                    }
+                } catch (e) {
+                    console.error('Erro ao processar data de validade:', e);
+                    validade = null;
+                }
+            }
+
+            if (validade && validade < hoje) {
+                return `<span class="badge badge-status badge-danger">Vencido</span>`;
+            }
+
+            const limiteEstoqueBaixo = produto.estoqueMinimo * (configuracoes.percentualAlertaEstoque / 100);
+            if (produto.quantidade <= limiteEstoqueBaixo) {
+                return `<span class="badge badge-status badge-warning">Estoque Baixo</span>`;
+            }
+
+            if (validade) {
+                const diffTime = validade.getTime() - hoje.getTime();
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays <= configuracoes.diasAlertaValidade) {
+                    return `<span class="badge badge-status badge-danger">Vence em ${diffDays} dias</span>`;
+                }
+            }
+
+            return `<span class="badge badge-status badge-success">OK</span>`;
+        }
+
+        function filtrarProdutos() {
+            const termoBusca = document.getElementById('searchProdutos').value.toLowerCase();
+            const filtroCategoria = document.getElementById('filtroCategoria').value;
+            const filtroStatus = document.getElementById('filtroStatus').value;
+
+            produtosFiltrados = produtos.filter(produto => {
+                const buscaMatch = produto.nome.toLowerCase().includes(termoBusca) ||
+                    produto.codigo.toLowerCase().includes(termoBusca) ||
+                    produto.categoria.toLowerCase().includes(termoBusca) ||
+                    (produto.fornecedor && produto.fornecedor.toLowerCase().includes(termoBusca));
+
+                const categoriaMatch = filtroCategoria ? produto.categoria === filtroCategoria : true;
+
+                let statusMatch = true;
+                if (filtroStatus) {
+                    const statusText = getStatus(produto);
+                    switch (filtroStatus) {
+                        case 'estoque_baixo':
+                            statusMatch = statusText.includes('Estoque Baixo');
+                            break;
+                        case 'vencido':
+                            statusMatch = statusText.includes('Vencido');
+                            break;
+                        case 'vence7':
+                            statusMatch = statusText.includes('Vence em') && statusText.includes('7 dias');
+                            break;
+                        case 'vence15':
+                            statusMatch = statusText.includes('Vence em') && statusText.includes('15 dias');
+                            break;
+                        case 'vence30':
+                            statusMatch = statusText.includes('Vence em') && statusText.includes('30 dias');
+                            break;
+                        default:
+                            statusMatch = false;
+                    }
+                }
+
+                return buscaMatch && categoriaMatch && statusMatch;
+            });
+            paginaAtual = 1;
+            ordenarTabela(colunaOrdenacao, true);
+        }
+
+        function ordenarTabela(coluna, skipRender = false) {
+            if (colunaOrdenacao === coluna) {
+                direcaoOrdenacao = direcaoOrdenacao === 'asc' ? 'desc' : 'asc';
+            } else {
+                colunaOrdenacao = coluna;
+                direcaoOrdenacao = 'asc';
+            }
+
+            produtosFiltrados.sort((a, b) => {
+                let valA = a[coluna];
+                let valB = b[coluna];
+
+                if (coluna === 'status') {
+                    const statusOrder = {
+                        'Vencido': 4,
+                        'Estoque Baixo': 3,
+                        'Vence em': 2,
+                        'OK': 1
+                    };
+                    const statusA = Object.keys(statusOrder).find(key => getStatus(a).includes(key)) || 'OK';
+                    const statusB = Object.keys(statusOrder).find(key => getStatus(b).includes(key)) || 'OK';
+                    valA = statusOrder[statusA];
+                    valB = statusOrder[statusB];
+                } else if (coluna === 'validade') {
+                    valA = new Date(valA || '9999-12-31').getTime();
+                    valB = new Date(valB || '9999-12-31').getTime();
+                } else if (typeof valA === 'string') {
+                    valA = valA.toLowerCase();
+                    valB = valB.toLowerCase();
+                }
+
+                if (valA < valB) {
+                    return direcaoOrdenacao === 'asc' ? -1 : 1;
+                }
+                if (valA > valB) {
+                    return direcaoOrdenacao === 'asc' ? 1 : -1;
+                }
+                return 0;
+            });
+
+            if (!skipRender) {
+                renderizarTabelaProdutos(produtosFiltrados);
+            }
+        }
+
+        function atualizarIconesOrdenacao() {
+            document.querySelectorAll('#tabelaProdutos th i').forEach(icon => {
+                icon.remove();
+            });
+
+            const th = document.querySelector(`#tabelaProdutos th[onclick*="ordenarTabela('${colunaOrdenacao}')"]`);
+            if (th) {
+                const icon = document.createElement('i');
+                icon.className = `bi bi-sort-${direcaoOrdenacao === 'asc' ? 'up' : 'down'}`;
+                if (['quantidade', 'preco', 'validade'].includes(colunaOrdenacao)) {
+                    icon.className = `bi bi-sort-numeric-${direcaoOrdenacao === 'asc' ? 'up' : 'down'}`;
+                } else {
+                    icon.className = `bi bi-sort-alpha-${direcaoOrdenacao === 'asc' ? 'up' : 'down'}`;
+                }
+                th.appendChild(icon);
+            }
+        }
+
+        function atualizarInfoPaginacao(total) {
+            const start = (paginaAtual - 1) * itensPorPagina + 1;
+            const end = Math.min(start + itensPorPagina - 1, total);
+            document.getElementById('paginaInfo').textContent = `${start}-${end} de ${total}`;
+        }
+
+        function renderizarPaginacao(total) {
+            const paginacaoUl = document.getElementById('paginacao');
+            paginacaoUl.innerHTML = '';
+            const totalPaginas = Math.ceil(total / itensPorPagina);
+
+            if (totalPaginas <= 1) return;
+
+            const liPrev = document.createElement('li');
+            liPrev.className = `page-item ${paginaAtual === 1 ? 'disabled' : ''}`;
+            liPrev.innerHTML = `<a class="page-link" href="#" onclick="mudarPagina(${paginaAtual - 1})">Anterior</a>`;
+            paginacaoUl.appendChild(liPrev);
+
+            for (let i = 1; i <= totalPaginas; i++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${paginaAtual === i ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#" onclick="mudarPagina(${i})">${i}</a>`;
+                paginacaoUl.appendChild(li);
+            }
+
+            const liNext = document.createElement('li');
+            liNext.className = `page-item ${paginaAtual === totalPaginas ? 'disabled' : ''}`;
+            liNext.innerHTML = `<a class="page-link" href="#" onclick="mudarPagina(${paginaAtual + 1})">Próximo</a>`;
+            paginacaoUl.appendChild(liNext);
+        }
+
+        function mudarPagina(novaPagina) {
+            if (novaPagina < 1 || novaPagina > Math.ceil(produtosFiltrados.length / itensPorPagina)) return;
+            paginaAtual = novaPagina;
+            renderizarTabelaProdutos(produtosFiltrados);
+        }
+
+        // ===== MOVIMENTAÇÃO =====
+        async function registrarMovimentacao(event) {
+            event.preventDefault();
+            const idProduto = document.getElementById('produtoMovimentacao').value;
+            const produto = produtos.find(p => p.id == idProduto);
+            const quantidade = parseInt(document.getElementById('quantidadeMovimentacao').value);
+            const tipo = document.getElementById('tipoMovimentacao').value;
+            const fornecedorCliente = document.getElementById('fornecedorClienteMovimentacao').value;
+            const observacao = document.getElementById('observacaoMovimentacao').value;
+
+            if (!produto) {
+                mostrarToast('Selecione um produto válido.', 'danger');
+                return;
+            }
+
+            if (tipo === 'Saída' && quantidade > produto.quantidade) {
+                mostrarToast('Quantidade de saída maior que a disponível em estoque.', 'danger');
+                return;
+            }
+
+            const oldQuantidade = produto.quantidade;
+            if (tipo === 'Entrada') {
+                produto.quantidade += quantidade;
+            } else {
+                produto.quantidade -= quantidade;
+            }
+
+            const updateProductResult = await updateDocument(produtosCol, produto.id, { quantidade: produto.quantidade });
+            if (!updateProductResult.success) {
+                mostrarToast('Falha ao atualizar quantidade do produto.', 'danger');
+                produto.quantidade = oldQuantidade;
+                return;
+            }
+
+            const movimentacao = {
+                data: document.getElementById('dataMovimentacao').value,
+                produto: produto.nome,
+                tipo: tipo,
+                quantidade: quantidade,
+                fornecedorCliente: fornecedorCliente,
+                observacao: observacao,
+                usuario: usuarioAtual.username
+            };
+
+            const addMovResult = await addDocument(movimentacoesCol, movimentacao);
+            if (addMovResult.success) {
+                movimentacoes.unshift(movimentacao);
+                await registrarLog(`Movimentação de ${tipo}: ${quantidade}x ${produto.nome}`);
+                atualizarTodasTabelas();
+                atualizarEstatisticas();
+                limparFormularioMovimentacao();
+                graficosCarregados = false;
+                mostrarToast(`Movimentação de ${tipo} registrada com sucesso!`, 'success');
+            } else {
+                mostrarToast('Falha ao registrar movimentação.', 'danger');
+                produto.quantidade = oldQuantidade;
+            }
+        }
+
+        function limparFormularioMovimentacao() {
+            document.getElementById('formMovimentacao').reset();
+            document.getElementById('dataMovimentacao').value = new Date().toISOString().split('T')[0];
+        }
+
+        function renderizarTabelaMovimentacao() {
+            const tbody = document.getElementById('tabelaMovimentacao').querySelector('tbody');
+            tbody.innerHTML = '';
+            if (movimentacoes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">Nenhuma movimentação registrada.</td></tr>`;
+                return;
+            }
+            const ultimasMovimentacoes = movimentacoes.slice(0, 50);
+            ultimasMovimentacoes.forEach(mov => {
+                const row = document.createElement('tr');
+                const tipoBadge = mov.tipo === 'Entrada' ?
+                    `<span class="badge bg-success">Entrada</span>` :
+                    `<span class="badge bg-danger">Saída</span>`;
+                row.innerHTML = `
+                    <td>${mov.data}</td>
+                    <td>${mov.produto}</td>
+                    <td>${tipoBadge}</td>
+                    <td>${mov.quantidade}</td>
+                    <td>${mov.fornecedorCliente || 'N/A'}</td>
+                    <td>${mov.observacao || 'N/A'}</td>
+                    <td>${mov.usuario}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ===== ESTATÍSTICAS E RELATÓRIOS =====
+        function atualizarEstatisticas() {
+            const totalProdutos = produtos.length;
+            const itensEstoque = produtos.reduce((sum, p) => sum + p.quantidade, 0);
+            const estoqueBaixo = produtos.filter(p => p.quantidade <= (p.estoqueMinimo * (configuracoes.percentualAlertaEstoque / 100))).length;
+            const produtosVencidos = produtos.filter(p => p.validade && new Date(p.validade) < new Date()).length;
+            const valorTotal = produtos.reduce((sum, p) => sum + (p.quantidade * p.preco), 0);
+            document.getElementById('totalProdutos').textContent = totalProdutos;
+            document.getElementById('itensEstoque').textContent = itensEstoque;
+            document.getElementById('estoqueBaixo').textContent = estoqueBaixo;
+            document.getElementById('produtosVencidos').textContent = produtosVencidos;
+            document.getElementById('valorTotal').textContent = `R$ ${valorTotal.toFixed(2).replace('.', ',')}`;
+
+            exibirNotificacoes();
+        }
+
+        function atualizarGraficos() {
+            destruirTodosGraficos();
+            criarGraficoCategorias();
+            criarGraficoMovimentacoes();
+            criarGraficoStatus();
+            criarGraficoValores();
+        }
+
+        function destruirTodosGraficos() {
+            for (const chartId in charts) {
+                if (charts[chartId]) {
+                    charts[chartId].destroy();
+                    charts[chartId] = null;
+                }
+            }
+        }
+
+        function criarGraficoCategorias() {
+            const canvas = document.getElementById('chartCategorias');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const categorias = {};
+            produtos.forEach(p => {
+                const categoria = p.categoria || 'Não Categorizado';
+                categorias[categoria] = (categorias[categoria] || 0) + 1;
+            });
+            charts.categorias = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(categorias),
+                    datasets: [{
+                        label: 'Número de Produtos',
+                        data: Object.values(categorias),
+                        backgroundColor: [
+                            'rgba(37, 99, 235, 0.8)',
+                            'rgba(124, 58, 237, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(100, 116, 139, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgb(37, 99, 235)',
+                            'rgb(124, 58, 237)',
+                            'rgb(16, 185, 129)',
+                            'rgb(239, 68, 68)',
+                            'rgb(245, 158, 11)',
+                            'rgb(100, 116, 139)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function criarGraficoMovimentacoes() {
+            const canvas = document.getElementById('chartMovimentacoes');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const ultimos7Dias = Array(7).fill().map((_, i) => {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                return d.toISOString().split('T')[0];
+            }).reverse();
+
+            const movimentacoesPorDia = ultimos7Dias.map(dia => {
+                return movimentacoes.filter(m => m.data === dia).reduce((acc, m) => {
+                    if (m.tipo === 'Entrada') acc.entrada += m.quantidade;
+                    else acc.saida += m.quantidade;
+                    return acc;
+                }, { entrada: 0, saida: 0 });
+            });
+
+            charts.movimentacoes = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ultimos7Dias.map(d => new Date(d).toLocaleDateString('pt-BR')),
+                    datasets: [{
+                        label: 'Entradas',
+                        data: movimentacoesPorDia.map(d => d.entrada),
+                        borderColor: 'rgb(16, 185, 129)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Saídas',
+                        data: movimentacoesPorDia.map(d => d.saida),
+                        borderColor: 'rgb(239, 68, 68)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function criarGraficoStatus() {
+            const canvas = document.getElementById('chartStatus');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const vencidos = produtos.filter(p => p.validade && new Date(p.validade) < new Date()).length;
+            const baixoEstoque = produtos.filter(p => p.quantidade <= (p.estoqueMinimo * (configuracoes.percentualAlertaEstoque / 100))).length;
+            const ok = produtos.length - vencidos - baixoEstoque;
+
+            charts.status = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['OK', 'Estoque Baixo', 'Vencidos'],
+                    datasets: [{
+                        data: [ok, baixoEstoque, vencidos],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function criarGraficoValores() {
+            const canvas = document.getElementById('chartValores');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const valoresPorCategoria = {};
+            produtos.forEach(p => {
+                const categoria = p.categoria || 'Não Categorizado';
+                valoresPorCategoria[categoria] = (valoresPorCategoria[categoria] || 0) + (p.quantidade * p.preco);
+            });
+            charts.valores = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(valoresPorCategoria),
+                    datasets: [{
+                        data: Object.values(valoresPorCategoria),
+                        backgroundColor: [
+                            'rgba(37, 99, 235, 0.8)',
+                            'rgba(124, 58, 237, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(100, 116, 139, 0.8)'
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function atualizarRelatorio() {
+            const relatorioCategoria = document.getElementById('relatorioCategoria').value;
+            const dataInicial = document.getElementById('dataInicial').value;
+            const dataFinal = document.getElementById('dataFinal').value;
+
+            let dadosRelatorio = produtos;
+
+            if (relatorioCategoria) {
+                dadosRelatorio = dadosRelatorio.filter(p => p.categoria === relatorioCategoria);
+            }
+            if (dataInicial) {
+                dadosRelatorio = dadosRelatorio.filter(p => p.dataCadastro >= dataInicial);
+            }
+            if (dataFinal) {
+                dadosRelatorio = dadosRelatorio.filter(p => p.dataCadastro <= dataFinal);
+            }
+
+            renderizarTabelaRelatorio(dadosRelatorio);
+        }
+
+        function renderizarTabelaRelatorio(listaProdutos) {
+            const tbody = document.getElementById('tabelaRelatorio').querySelector('tbody');
+            tbody.innerHTML = '';
+            if (listaProdutos.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted">Nenhum produto encontrado para o relatório.</td></tr>`;
+                return;
+            }
+            listaProdutos.forEach(produto => {
+                const row = document.createElement('tr');
+                const valorTotal = produto.quantidade * produto.preco;
+                const status = getStatus(produto);
+                row.innerHTML = `
+                    <td>${produto.codigo}</td>
+                    <td>${produto.nome}</td>
+                    <td>${produto.categoria}</td>
+                    <td>${produto.quantidade}</td>
+                    <td>R$ ${parseFloat(produto.preco).toFixed(2).replace('.', ',')}</td>
+                    <td>R$ ${valorTotal.toFixed(2).replace('.', ',')}</td>
+                    <td>${produto.fornecedor || 'N/A'}</td>
+                    <td>${produto.validade || 'N/A'}</td>
+                    <td>${status}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ===== BACKUP E RESTAURAÇÃO =====
+        function fazerBackupCompleto() {
+            const backupData = {
+                produtos: produtos,
+                movimentacoes: movimentacoes,
+                logs: logs,
+                usuarios: usuarios,
+                configuracoes: configuracoes
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", `backup_estoque_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            registrarLog('Backup completo realizado');
+            mostrarToast('Backup completo salvo!', 'success');
+        }
+
+        function fazerBackupIncremental() {
+            fazerBackupCompleto();
+            mostrarToast('Backup incremental (completo) salvo!', 'success');
+        }
+
+        async function restaurarBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+                    const merge = document.getElementById('mergeBackup').checked;
+
+                    if (merge) {
+                        const produtosRestaurados = backupData.produtos || [];
+                        for (const p of produtosRestaurados) {
+                            const q = query(produtosCol, where("codigo", "==", p.codigo));
+                            const docSnap = await getDocs(q);
+                            if (docSnap.empty) {
+                                await setDocumentWithId(produtosCol, p.codigo, p);
+                            }
+                        }
+                        const movimentacoesRestauradas = backupData.movimentacoes || [];
+                        for (const m of movimentacoesRestauradas) {
+                            await addDocument(movimentacoesCol, m);
+                        }
+                        const logsRestaurados = backupData.logs || [];
+                        for (const l of logsRestaurados) {
+                            await addDocument(logsCol, l);
+                        }
+                        const usuariosRestaurados = backupData.usuarios || [];
+                        for (const u of usuariosRestaurados) {
+                            const userDoc = await getDoc(doc(usuariosCol, u.username));
+                            if (!userDoc.exists()) {
+                                await setDocumentWithId(usuariosCol, u.username, u);
+                            }
+                        }
+                        const configsRestauradas = backupData.configuracoes || {};
+                        await setDoc(configuracoesDocRef, configsRestauradas); // Atualiza o documento de configurações
+                        mostrarToast('Dados mesclados com sucesso!', 'success');
+                    } else {
+                        mostrarToast('Restauração completa (substituição) não suportada diretamente via frontend. Considere usar o merge ou ferramentas de administração do Firebase.', 'warning');
+                        return;
+                    }
+
+                    await carregarDados();
+                    atualizarTodasTabelas();
+                    atualizarEstatisticas();
+                    graficosCarregados = false;
+                    await registrarLog('Restauração de backup realizada');
+                } catch (error) {
+                    console.error('Erro ao restaurar backup:', error);
+                    mostrarToast('Erro ao restaurar. Arquivo de backup inválido ou falha no Firebase.', 'danger');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ===== CONFIGURAÇÕES =====
+        function carregarConfiguracoesUI() {
+            document.getElementById('diasAlertaValidade').value = configuracoes.diasAlertaValidade;
+            document.getElementById('percentualAlertaEstoque').value = configuracoes.percentualAlertaEstoque;
+        }
+
+        async function salvarConfiguracoes() {
+            const newDias = parseInt(document.getElementById('diasAlertaValidade').value);
+            const newPercentual = parseInt(document.getElementById('percentualAlertaEstoque').value);
+
+            if (isNaN(newDias) || newDias < 1 || isNaN(newPercentual) || newPercentual < 1 || newPercentual > 100) {
+                mostrarToast('Valores de configuração inválidos.', 'danger');
+                carregarConfiguracoesUI();
+                return;
+            }
+
+            const updatedConfigs = {
+                diasAlertaValidade: newDias,
+                percentualAlertaEstoque: newPercentual
+            };
+
+            const apiResult = await setDoc(configuracoesDocRef, updatedConfigs); // Atualiza o documento de configurações
+            if (apiResult === undefined) { // setDoc não retorna um objeto de sucesso, verifica se não houve erro
+                configuracoes.diasAlertaValidade = newDias;
+                configuracoes.percentualAlertaEstoque = newPercentual;
+                mostrarToast('Configurações salvas!', 'info');
+                atualizarEstatisticas();
+                filtrarProdutos();
+                await registrarLog('Configurações do sistema atualizadas.');
+            } else {
+                mostrarToast('Falha ao salvar configurações no Firebase.', 'danger');
+                carregarConfiguracoesUI();
+            }
+        }
+
+        // ===== GERENCIAMENTO DE USUÁRIOS =====
+        async function adicionarUsuario() {
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem gerenciar usuários!', 'warning');
+                return;
+            }
+
+            const novoUsuarioNome = document.getElementById('novoUsuario').value.trim();
+            const novaSenha = document.getElementById('novaSenha').value.trim();
+            const novoTipo = document.getElementById('novoTipo').value;
+
+            if (!novoUsuarioNome || !novaSenha) {
+                mostrarToast('Usuário e senha são obrigatórios.', 'danger');
+                return;
+            }
+
+            const userDoc = await getDoc(doc(usuariosCol, novoUsuarioNome));
+            if (userDoc.exists()) {
+                mostrarToast('Nome de usuário já existe.', 'danger');
+                return;
+            }
+
+            const novoUsuario = {
+                username: novoUsuarioNome,
+                password: novaSenha,
+                tipo: novoTipo,
+                ultimoAcesso: null
+            };
+            const apiResult = await setDocumentWithId(usuariosCol, novoUsuario.username, novoUsuario);
+            if (apiResult.success) {
+                usuarios.push(novoUsuario);
+                atualizarTabelaUsuarios();
+                await registrarLog(`Usuário adicionado: ${novoUsuarioNome} (${novoTipo})`);
+                mostrarToast('Usuário adicionado com sucesso!', 'success');
+                document.getElementById('novoUsuario').value = '';
+                document.getElementById('novaSenha').value = '';
+            } else {
+                mostrarToast('Falha ao adicionar usuário.', 'danger');
+            }
+        }
+
+        async function editarUsuario(username) {
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem gerenciar usuários!', 'warning');
+                return;
+            }
+            const usuario = usuarios.find(u => u.username === username);
+            if (!usuario) return;
+
+            const novoNome = prompt(`Editar nome de usuário (atual: ${usuario.username}):`, usuario.username);
+            if (novoNome === null) return;
+
+            const novaSenha = prompt(`Editar senha para ${usuario.username}:`, '');
+            if (novaSenha === null) return;
+
+            const novoTipo = prompt(`Editar tipo para ${usuario.username} (admin/user):`, usuario.tipo);
+            if (novoTipo === null || (novoTipo !== 'admin' && novoTipo !== 'user')) {
+                mostrarToast('Tipo de usuário inválido. Use "admin" ou "user".', 'danger');
+                return;
+            }
+
+            if (novoNome !== usuario.username) {
+                const userDoc = await getDoc(doc(usuariosCol, novoNome));
+                if (userDoc.exists()) {
+                    mostrarToast('Novo nome de usuário já existe.', 'danger');
+                    return;
+                }
+            }
+
+            if (novoNome !== username) {
+                await deleteDocument(usuariosCol, username);
+            }
+
+            const updatedUser = { username: novoNome, password: novaSenha, tipo: novoTipo };
+            const apiResult = await setDocumentWithId(usuariosCol, novoNome, updatedUser);
+            if (apiResult.success) {
+                const index = usuarios.findIndex(u => u.username === username);
+                if (index !== -1) {
+                    usuarios[index] = updatedUser;
+                }
+                atualizarTabelaUsuarios();
+                await registrarLog(`Usuário editado: ${username} para ${novoNome}`);
+                mostrarToast('Usuário atualizado com sucesso!', 'success');
+            } else {
+                mostrarToast('Falha ao editar usuário.', 'danger');
+            }
+        }
+
+        async function deletarUsuario(username) {
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem gerenciar usuários!', 'warning');
+                return;
+            }
+            if (username === usuarioAtual.username) {
+                mostrarToast('Você não pode deletar seu próprio usuário.', 'danger');
+                return;
+            }
+            if (usuarios.filter(u => u.tipo === 'admin').length === 1 && usuarios.find(u => u.username === username).tipo === 'admin') {
+                mostrarToast('Não é possível deletar o último administrador.', 'danger');
+                return;
+            }
+
+            if (confirm(`Tem certeza que deseja deletar o usuário "${username}"?`)) {
+                const apiResult = await deleteDocument(usuariosCol, username);
+                if (apiResult.success) {
+                    usuarios = usuarios.filter(u => u.username !== username);
+                    atualizarTabelaUsuarios();
+                    await registrarLog(`Usuário deletado: ${username}`);
+                    mostrarToast('Usuário deletado com sucesso!', 'info');
+                } else {
+                    mostrarToast('Falha ao deletar usuário.', 'danger');
+                }
+            }
+        }
+
+        function atualizarTabelaUsuarios() {
+            const tbody = document.getElementById('tabelaUsuarios');
+            tbody.innerHTML = '';
+            usuarios.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.username}</td>
+                    <td>${user.tipo}</td>
+                    <td>${user.ultimoAcesso ? new Date(user.ultimoAcesso).toLocaleString('pt-BR') : 'Nunca'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning me-1" onclick="editarUsuario('${user.username}')" ${usuarioAtual.tipo !== 'admin' ? 'disabled' : ''}>
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deletarUsuario('${user.username}')" ${usuarioAtual.tipo !== 'admin' ? 'disabled' : ''}>
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ===== GERAL =====
+        function atualizarTodasTabelas() {
+            filtrarProdutos();
+            renderizarTabelaMovimentacao();
+            atualizarRelatorio();
+            atualizarCategoriasSelect();
+            atualizarProdutosSelectMovimentacao();
+            atualizarLogs();
+        }
+
+        function atualizarCategoriasSelect() {
+            const categorias = [...new Set(produtos.map(p => p.categoria).filter(c => c))];
+            const selectElement = document.getElementById('filtroCategoria');
+            const selectRelatorio = document.getElementById('relatorioCategoria');
+            selectElement.innerHTML = '<option value="">Todas categorias</option>';
+            selectRelatorio.innerHTML = '<option value="">Todas as categorias</option>';
+            categorias.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                selectElement.appendChild(option);
+                selectRelatorio.appendChild(option.cloneNode(true));
+            });
+        }
+        
+        function atualizarProdutosSelectMovimentacao() {
+            const select = document.getElementById('produtoMovimentacao');
+            select.innerHTML = '<option value="">Selecione um produto...</option>';
+            produtos.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.id;
+                option.textContent = `${p.nome} (${p.codigo}) - Qtd: ${p.quantidade}`;
+                select.appendChild(option);
+            });
+        }
+        
+        function atualizarLogs() {
+            const logContainer = document.getElementById('logContainer');
+            logContainer.innerHTML = '';
+            if (logs.length === 0) {
+                logContainer.innerHTML = `<p class="text-muted mb-0">Nenhum log registrado.</p>`;
+                return;
+            }
+            logs.forEach(log => {
+                const p = document.createElement('p');
+                p.classList.add('mb-1');
+                p.innerHTML = `<small><strong>[${log.data}]</strong> [${log.usuario}] ${log.acao}</small>`;
+                logContainer.appendChild(p);
+            });
+        }
+
+        function exportarExcel() {
+            const tabela = document.getElementById('tabelaRelatorio');
+            const ws = XLSX.utils.table_to_sheet(tabela);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Relatório de Estoque");
+            XLSX.writeFile(wb, "relatorio_estoque.xlsx");
+            mostrarToast('Tabela exportada para Excel!', 'success');
+        }
+
+        // ===== NOTIFICAÇÕES =====
+        function exibirNotificacoes() {
+            const notificationArea = document.getElementById('notificationArea');
+            notificationArea.innerHTML = '';
+
+            const produtosVencidos = produtos.filter(p => {
+                const hoje = new Date();
+                hoje.setHours(0, 0, 0, 0);
+                if (p.validade) {
+                    try {
+                        const validade = new Date(p.validade);
+                        validade.setHours(0, 0, 0, 0);
+                        return validade < hoje;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+                return false;
+            });
+
+            const produtosEstoqueBaixo = produtos.filter(p => {
+                const limiteEstoqueBaixo = p.estoqueMinimo * (configuracoes.percentualAlertaEstoque / 100);
+                return p.quantidade <= limiteEstoqueBaixo;
+            });
+
+            if (produtosVencidos.length > 0) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger alert-dismissible fade show mt-3';
+                alertDiv.role = 'alert';
+                alertDiv.innerHTML = `
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Atenção!</strong> ${produtosVencidos.length} produto(s) vencido(s).
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                notificationArea.appendChild(alertDiv);
+            }
+
+            if (produtosEstoqueBaixo.length > 0) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-warning alert-dismissible fade show mt-3';
+                alertDiv.role = 'alert';
+                alertDiv.innerHTML = `
+                    <i class="bi bi-box-seam me-2"></i>
+                    <strong>Alerta de Estoque!</strong> ${produtosEstoqueBaixo.length} produto(s) com estoque baixo.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                notificationArea.appendChild(alertDiv);
+            }
+        }
+
+        // ===== MODAIS E TOASTS =====
+        let modalLimpar = null;
+        function abrirModalLimpar() {
+            const modal = document.getElementById('modalConfirmacao');
+            modalLimpar = new bootstrap.Modal(modal);
+            document.getElementById('mensagemConfirmacao').textContent = 'Confirme sua senha para APAGAR TODOS OS DADOS. Esta ação é irreversível.';
+            document.getElementById('btnConfirmarAcao').onclick = limparTodosOsDados;
+            modalLimpar.show();
+        }
+
+        async function limparTodosOsDados() {
+            const senha = document.getElementById('senhaConfirmacao').value;
+            
+            if (usuarioAtual.tipo !== 'admin') {
+                mostrarToast('Apenas administradores podem realizar esta ação.', 'danger');
+                modalLimpar.hide();
+                return;
+            }
+            
+            if (senha === usuarioAtual.password) {
+                document.getElementById('senhaConfirmacao').value = '';
+                
+                mostrarToast('A limpeza completa de dados de coleções inteiras não é suportada diretamente via frontend por segurança. Use as ferramentas de administração do Firebase.', 'warning');
+                modalLimpar.hide();
+                return;
+            } else {
+                mostrarToast('Senha incorreta. Tente novamente.', 'danger');
+            }
+        }
+        
+        function mostrarToast(mensagem, tipo) {
+            const toastContainer = document.getElementById('toastContainer');
+            const toastHtml = `
+                <div class="toast align-items-center text-white bg-${tipo} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            ${mensagem}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+            const toastElement = new DOMParser().parseFromString(toastHtml, 'text/html').body.firstChild;
+            toastContainer.appendChild(toastElement);
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            const icon = document.querySelector('#themeToggle i');
+            icon.className = newTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+            atualizarGraficos();
+        }
+
+        // ===== PERFORMANCE E OTIMIZAÇÕES =====
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        document.getElementById('searchProdutos').addEventListener('keyup', debounce(filtrarProdutos, 300));
+
+        window.addEventListener('beforeunload', function() {
+            destruirTodosGraficos();
+        });
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                if (!document.getElementById('relatorios').classList.contains('active')) {
+                    destruirTodosGraficos();
+                    graficosCarregados = false;
+                }
+            }
+        });
+
+        console.log('Sistema de Controle de Estoque v4.0 Firebase inicializado com sucesso!');
+    </script>
+</body>
+</html>
